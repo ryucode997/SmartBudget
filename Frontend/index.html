@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - SmartBudget</title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <!-- Thanh điều hướng trên cùng -->
+    <nav class="navbar navbar-dark navbar-smartbudget shadow-sm">
+      <div class="container">
+        <span class="navbar-brand fw-bold mb-0">SmartBudget</span>
+        <div class="d-flex align-items-center gap-3">
+          <span id="navUserName" class="text-white-50 small">Đang tải...</span>
+          <button
+            id="logoutBtn"
+            class="btn btn-outline-light btn-sm"
+            type="button"
+          >
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <!-- Khu vực thông báo chung của Dashboard -->
+      <div id="dashboardAlert" class="alert d-none" role="alert"></div>
+
+      <!-- Thanh tiêu đề & Bộ lọc ngày cho Thống kê -->
+      <section
+        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4"
+      >
+        <div>
+          <h1 class="h4 fw-bold mb-1">Tổng quan tài chính</h1>
+          <p class="text-muted small mb-0">
+            Theo dõi dòng tiền và danh mục thu chi của riêng bạn
+          </p>
+        </div>
+
+        <form id="summaryFilterForm" class="row g-2 align-items-end">
+          <div class="col-6 col-sm-auto">
+            <label
+              for="summaryFromDate"
+              class="form-label small text-muted mb-1"
+              >Từ ngày</label
+            >
+            <input
+              type="date"
+              id="summaryFromDate"
+              class="form-control form-control-sm"
+            />
+          </div>
+          <div class="col-6 col-sm-auto">
+            <label for="summaryToDate" class="form-label small text-muted mb-1"
+              >Đến ngày</label
+            >
+            <input
+              type="date"
+              id="summaryToDate"
+              class="form-control form-control-sm"
+            />
+          </div>
+          <div class="col-12 col-sm-auto d-flex gap-2">
+            <button
+              type="submit"
+              id="applySummaryFilterBtn"
+              class="btn btn-navy btn-sm"
+            >
+              Lọc thống kê
+            </button>
+            <button
+              type="button"
+              id="resetSummaryFilterBtn"
+              class="btn btn-outline-secondary btn-sm"
+            >
+              Tất cả
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Hàng 1: 3 thẻ Thống kê cốt lõi -->
+      <section class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card summary-card income shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-muted small fw-medium mb-1">Tổng thu nhập</div>
+              <div id="totalIncomeValue" class="summary-amount text-success">
+                0 ₫
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card summary-card expense shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-muted small fw-medium mb-1">Tổng chi tiêu</div>
+              <div id="totalExpenseValue" class="summary-amount text-danger">
+                0 ₫
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card summary-card balance shadow-sm h-100">
+            <div class="card-body">
+              <div
+                class="d-flex justify-content-between align-items-center mb-1"
+              >
+                <span class="text-muted small fw-medium">Số dư hiện tại</span>
+                <span id="transactionCountValue" class="badge text-bg-light"
+                  >0 giao dịch</span
+                >
+              </div>
+              <div id="balanceValue" class="summary-amount">0 ₫</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hàng 2: Biểu đồ Chart.js (Trái) & Quản lý Danh mục (Phải) -->
+      <section class="row g-4 mb-4">
+        <!-- Cột Trái: Biểu đồ phân bổ theo Danh mục -->
+        <div class="col-lg-6">
+          <div class="card dashboard-panel shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <div
+                class="d-flex justify-content-between align-items-center mb-3 gap-2"
+              >
+                <div>
+                  <h2 class="h6 fw-bold mb-0">Phân bổ theo danh mục</h2>
+                  <span class="text-muted small">Dữ liệu từ API thống kê</span>
+                </div>
+                <select
+                  id="chartTypeSelect"
+                  class="form-select form-select-sm w-auto"
+                  aria-label="Chọn loại biểu đồ"
+                >
+                  <option value="Expense" selected>Chi tiêu (Expense)</option>
+                  <option value="Income">Thu nhập (Income)</option>
+                </select>
+              </div>
+
+              <div id="chartWrapper" class="chart-container my-auto">
+                <canvas id="breakdownChartCanvas"></canvas>
+              </div>
+
+              <div
+                id="chartEmptyState"
+                class="text-center text-muted py-5 my-auto d-none"
+              >
+                <p class="mb-1 fw-medium">Chưa có dữ liệu để vẽ biểu đồ</p>
+                <small
+                  >Hãy thêm giao dịch hoặc mở rộng khoảng thời gian lọc.</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột Phải: Quản lý Danh mục (Categories CRUD) -->
+        <div class="col-lg-6">
+          <div class="card dashboard-panel shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+              >
+                <div>
+                  <h2 class="h6 fw-bold mb-0">Quản lý danh mục</h2>
+                  <span class="text-muted small"
+                    >Phân nhóm các khoản thu & chi</span
+                  >
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <select
+                    id="categoryFilterType"
+                    class="form-select form-select-sm w-auto"
+                    aria-label="Lọc danh mục theo loại"
+                  >
+                    <option value="">Tất cả loại</option>
+                    <option value="Expense">Chỉ Chi tiêu</option>
+                    <option value="Income">Chỉ Thu nhập</option>
+                  </select>
+                  <button
+                    id="openAddCategoryBtn"
+                    type="button"
+                    class="btn btn-navy btn-sm"
+                  >
+                    + Thêm danh mục
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="categoryList"
+                class="category-list-scroll d-flex flex-column gap-2"
+              ></div>
+
+              <div
+                id="categoryEmptyState"
+                class="text-center text-muted py-5 my-auto d-none"
+              >
+                <p class="mb-1 fw-medium">Chưa có danh mục nào</p>
+                <small
+                  >Bấm "+ Thêm danh mục" để tạo nhóm chi tiêu đầu tiên.</small
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hàng 3: Khu vực Quản lý Giao dịch & Bộ lọc chi tiết -->
+      <section class="card dashboard-panel shadow-sm">
+        <div class="card-body">
+          <!-- Tiêu đề & Nút Thêm giao dịch -->
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+          >
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h6 fw-bold mb-0">Lịch sử giao dịch</h2>
+                <span id="txResultCount" class="badge text-bg-light"
+                  >0 kết quả</span
+                >
+              </div>
+              <span class="text-muted small"
+                >Tìm kiếm, lọc và quản lý chi tiết từng khoản thu chi</span
+              >
+            </div>
+            <button id="openAddTxBtn" type="button" class="btn btn-navy btn-sm">
+              + Thêm giao dịch
+            </button>
+          </div>
+
+          <!-- Thanh bộ lọc đa điều kiện -->
+          <form
+            id="txFilterForm"
+            class="row g-2 bg-light p-3 rounded-3 mb-3 align-items-end"
+          >
+            <div class="col-6 col-md-2">
+              <label for="txFromDate" class="form-label small text-muted mb-1"
+                >Từ ngày</label
+              >
+              <input
+                type="date"
+                id="txFromDate"
+                class="form-control form-control-sm"
+              />
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="txToDate" class="form-label small text-muted mb-1"
+                >Đến ngày</label
+              >
+              <input
+                type="date"
+                id="txToDate"
+                class="form-control form-control-sm"
+              />
+            </div>
+            <div class="col-6 col-md-2">
+              <label for="txTypeFilter" class="form-label small text-muted mb-1"
+                >Loại</label
+              >
+              <select id="txTypeFilter" class="form-select form-select-sm">
+                <option value="">Tất cả loại</option>
+                <option value="Expense">Chi tiêu</option>
+                <option value="Income">Thu nhập</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label
+                for="txCategoryFilter"
+                class="form-label small text-muted mb-1"
+                >Danh mục</label
+              >
+              <select id="txCategoryFilter" class="form-select form-select-sm">
+                <option value="">Tất cả danh mục</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-2">
+              <label
+                for="txSearchInput"
+                class="form-label small text-muted mb-1"
+                >Tìm kiếm</label
+              >
+              <input
+                type="text"
+                id="txSearchInput"
+                class="form-control form-control-sm"
+                placeholder="Ghi chú, danh mục..."
+              />
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+              <button type="submit" class="btn btn-navy btn-sm w-100">
+                Lọc
+              </button>
+              <button
+                type="button"
+                id="resetTxFilterBtn"
+                class="btn btn-outline-secondary btn-sm"
+              >
+                Xóa lọc
+              </button>
+            </div>
+          </form>
+
+          <!-- Bảng danh sách Giao dịch -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Ngày giờ</th>
+                  <th>Danh mục</th>
+                  <th>Ghi chú</th>
+                  <th class="text-end">Số tiền</th>
+                  <th class="text-end" style="width: 130px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Trạng thái trống khi chưa có giao dịch khớp bộ lọc -->
+          <div id="txEmptyState" class="text-center text-muted py-5 d-none">
+            <p class="mb-1 fw-medium">Không tìm thấy giao dịch nào</p>
+            <small
+              >Hãy thử thay đổi điều kiện lọc hoặc bấm "+ Thêm giao dịch" để ghi
+              chép mới.</small
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal dùng chung cho Thêm mới & Chỉnh sửa Danh mục -->
+    <div
+      class="modal fade"
+      id="categoryModal"
+      tabindex="-1"
+      aria-labelledby="categoryModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header">
+            <h2 class="modal-title h5 fw-bold" id="categoryModalTitle">
+              Thêm danh mục
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Đóng"
+            ></button>
+          </div>
+          <form id="categoryForm" novalidate>
+            <div class="modal-body">
+              <div
+                id="categoryModalAlert"
+                class="alert alert-danger d-none"
+                role="alert"
+              ></div>
+
+              <!-- Ô ẩn lưu Id khi ở chế độ Chỉnh sửa -->
+              <input type="hidden" id="categoryIdInput" />
+
+              <div class="mb-3">
+                <label for="categoryNameInput" class="form-label fw-medium"
+                  >Tên danh mục</label
+                >
+                <input
+                  type="text"
+                  id="categoryNameInput"
+                  class="form-control"
+                  placeholder="VD: Ăn uống, Tiền nhà, Lương tháng..."
+                  maxlength="100"
+                  required
+                />
+              </div>
+
+              <div class="mb-2">
+                <label for="categoryTypeInput" class="form-label fw-medium"
+                  >Loại danh mục</label
+                >
+                <select id="categoryTypeInput" class="form-select" required>
+                  <option value="Expense">Chi tiêu (Expense)</option>
+                  <option value="Income">Thu nhập (Income)</option>
+                </select>
+                <div class="form-text">
+                  Lưu ý: Không thể đổi loại nếu danh mục này đã phát sinh giao
+                  dịch.
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal"
+              >
+                Hủy
+              </button>
+              <button type="submit" id="saveCategoryBtn" class="btn btn-navy">
+                Lưu danh mục
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal dùng chung cho Thêm mới & Chỉnh sửa Giao dịch -->
+    <div
+      class="modal fade"
+      id="transactionModal"
+      tabindex="-1"
+      aria-labelledby="transactionModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header">
+            <h2 class="modal-title h5 fw-bold" id="transactionModalTitle">
+              Thêm giao dịch mới
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Đóng"
+            ></button>
+          </div>
+          <form id="transactionForm" novalidate>
+            <div class="modal-body">
+              <div
+                id="transactionModalAlert"
+                class="alert alert-danger d-none"
+                role="alert"
+              ></div>
+
+              <!-- Ô ẩn lưu Id giao dịch khi ở chế độ Chỉnh sửa -->
+              <input type="hidden" id="txIdInput" />
+
+              <div class="mb-3">
+                <label for="txCategoryInput" class="form-label fw-medium"
+                  >Danh mục</label
+                >
+                <select
+                  id="txCategoryInput"
+                  class="form-select"
+                  required
+                ></select>
+              </div>
+
+              <div class="mb-3">
+                <label for="txAmountInput" class="form-label fw-medium"
+                  >Số tiền (VNĐ)</label
+                >
+                <input
+                  type="number"
+                  id="txAmountInput"
+                  class="form-control"
+                  placeholder="VD: 55000"
+                  min="1"
+                  step="any"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label for="txDateInput" class="form-label fw-medium"
+                  >Ngày giờ giao dịch</label
+                >
+                <input
+                  type="datetime-local"
+                  id="txDateInput"
+                  class="form-control"
+                  required
+                />
+              </div>
+
+              <div class="mb-2">
+                <label for="txNoteInput" class="form-label fw-medium"
+                  >Ghi chú (tùy chọn)</label
+                >
+                <input
+                  type="text"
+                  id="txNoteInput"
+                  class="form-control"
+                  placeholder="VD: Ăn trưa văn phòng, Đổ xăng..."
+                  maxlength="255"
+                />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-dismiss="modal"
+              >
+                Hủy
+              </button>
+              <button type="submit" id="saveTxBtn" class="btn btn-navy">
+                Lưu giao dịch
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js v4 UMD -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <!-- Logic Dashboard dạng ES6 Module -->
+    <script type="module" src="./js/dashboard.js"></script>
+  </body>
+</html>

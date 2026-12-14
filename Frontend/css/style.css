@@ -1,0 +1,136 @@
+:root {
+  --sb-navy: #14213d;
+  --sb-navy-soft: #1d3557;
+  --sb-accent: #2a9d8f;
+  --sb-bg: #f4f6f9;
+}
+
+body {
+  background-color: var(--sb-bg);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: #1f2937;
+}
+
+/* Nền trang Đăng nhập / Đăng ký */
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    var(--sb-navy) 0%,
+    var(--sb-navy-soft) 100%
+  );
+}
+
+.auth-card {
+  max-width: 440px;
+  width: 100%;
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.brand-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--sb-navy);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.nav-pills .nav-link {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--sb-navy);
+  color: #ffffff;
+}
+
+.btn-navy {
+  background-color: var(--sb-navy);
+  border-color: var(--sb-navy);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+  background-color: var(--sb-navy-soft);
+  border-color: var(--sb-navy-soft);
+  color: #ffffff;
+}
+
+/* ===== Dashboard Layout & Components ===== */
+.navbar-smartbudget {
+  background: linear-gradient(
+    90deg,
+    var(--sb-navy) 0%,
+    var(--sb-navy-soft) 100%
+  );
+}
+
+.summary-card {
+  border: none;
+  border-radius: 0.9rem;
+  border-left: 4px solid var(--sb-navy);
+  transition: transform 0.15s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+}
+
+.summary-card.income {
+  border-left-color: #198754;
+}
+
+.summary-card.expense {
+  border-left-color: #dc3545;
+}
+
+.summary-card.balance {
+  border-left-color: var(--sb-navy);
+}
+
+.summary-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-panel {
+  border: none;
+  border-radius: 0.9rem;
+}
+
+/* Giữ chiều cao cố định cho vùng vẽ Chart.js để biểu đồ không bị giãn vô hạn */
+.chart-container {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.category-list-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.category-item {
+  border-radius: 0.6rem;
+  transition: background-color 0.15s ease;
+}
+
+.category-item:hover {
+  background-color: #f8fafc;
+}
