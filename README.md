@@ -134,4 +134,6 @@ Ghi chú lại địa chỉ HTTP hiển thị ở dòng `Now listening on:` (ví
 
 ## Ảnh chụp màn hình (Screenshots)
 
-*(Mẹo: Chụp 2 tấm ảnh màn hình trang Đăng nhập và trang Dashboard có biểu đồ Chart.js, lưu vào thư mục `Frontend/assets/` rồi chèn vào đây bằng cú pháp `![Dashboard](./Frontend/assets/dashboard.png)` để trang GitHub bắt mắt hơn nhiều nha!)*
+![Dashboard](./Frontend/assets/1.png)
+![Dashboard](./Frontend/assets/2.png)
+
